@@ -20,6 +20,13 @@ source "$CONFIG_PATH"
 : "${COMPARE:=size,modtime}"
 : "${MODWINDOW:=1s}"
 
+MOD_THRESHOLD=5
+
+if [ -n "$(find "$LOCAL_DIR" -type f -mmin -"$MOD_THRESHOLD" -print -quit)" ]; then
+    echo "Desync prevented: Files in the folder are being modified."
+    exit 0
+fi
+
 if [[ ! -v RCLONE_FLAGS ]]; then
     RCLONE_FLAGS=(
         --create-empty-src-dirs
